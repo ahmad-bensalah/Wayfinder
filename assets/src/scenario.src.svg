@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 340" width="900" height="340" role="img" aria-labelledby="title desc">
   <title id="title">A new service with Wayfinder</title>
-  <desc id="desc">Three panels. 1: Lina, on the payments team, needs a new pricing-api; without a portal Lina would open a ticket and wait for the platform team. 2: Lina opens Wayfinder and fills the "Create a new Python service" form: name pricing-api, team Payments. 3: 44.5 seconds later pricing-api runs in payments-dev, with its repo, CI pipeline, docs and an owner in the catalogue.</desc>
+  <desc id="desc">Three panels. 1: Lina, on the payments team, needs a new pricing-api; without a portal Lina would open a ticket and wait for the platform team. 2: Lina opens Wayfinder and fills the "Create a new Python service" form: name pricing-api, team Payments. 3: 47.3 seconds later pricing-api runs in payments-dev, with its repo, CI pipeline, docs and an owner in the catalogue.</desc>
   <defs>
     <filter id="sketch" x="-5%" y="-5%" width="110%" height="110%">
       <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="11"/>
@@ -91,7 +91,7 @@
     <text x="122" y="116" class="mono">CI: all jobs green</text>
     <text x="122" y="136" class="mono">docs: published</text>
     <text x="122" y="158" class="monob" style="fill:#108548">payments-dev: 1/1 pods</text>
-    <text x="20" y="262" class="cap">44.5 s later it runs in dev,</text>
+    <text x="20" y="262" class="cap">47.3 s later it runs in dev,</text>
     <text x="20" y="282" class="cap"><tspan class="capb">with CI, docs and an owner.</tspan></text>
   </g>
 </svg>

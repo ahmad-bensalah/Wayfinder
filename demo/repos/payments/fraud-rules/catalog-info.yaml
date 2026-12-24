@@ -1,0 +1,16 @@
+# In the catalogue with an owner, but nobody has written its docs yet:
+# it is the gap the docs coverage panel shows.
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: fraud-rules
+  description: Rules that hold a payment for review before it settles.
+  links:
+    - url: http://gitea.127.0.0.1.nip.io:3001/payments/fraud-rules
+      title: Repository
+      icon: github
+spec:
+  type: library
+  lifecycle: experimental
+  owner: group:default/payments-team
+  system: checkout

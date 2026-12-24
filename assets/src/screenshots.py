@@ -27,6 +27,8 @@ SHOTS = [
     ("argocd", "http://localhost:8080/applications", "wayfinder-root"),
     ("grafana", "http://localhost:3000/d/wayfinder-adoption?kiosk", "Catalogue coverage"),
     ("gitea", "http://gitea.127.0.0.1.nip.io:3001/payments/pricing-api/actions", "ci.yml"),
+    # the merge request the test environment template opened, on its Files tab
+    ("merge-request", "http://gitea.127.0.0.1.nip.io:3001/platform/gitops/pulls/1/files", "ttlMinutes"),
 ]
 
 

@@ -1,0 +1,8 @@
+# Demo data for the Wayfinder portal.
+rules:
+  - name: large-first-payment
+    when: { first_payment: true, amount_over: 500 }
+    action: review
+  - name: country-mismatch
+    when: { card_country_differs_from_ip: true }
+    action: review

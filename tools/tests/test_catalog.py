@@ -39,6 +39,12 @@ def test_demo_repos_pass_the_check():
 
     root = Path(__file__).resolve().parents[2] / "demo" / "repos"
     files = [f for f in root.glob("*/*/catalog-info.yaml") if "platform" not in f.parts]
-    assert len(files) == 5
+    assert len(files) == 6
     for f in files:
-        assert check_entities(load_entities(f)) == [], f
+        problems = check_entities(load_entities(f))
+        if (f.parent / "mkdocs.yml").exists():
+            assert problems == [], f
+        else:  # fraud-rules: catalogued on purpose without docs, the demo's docs gap
+            assert problems == [
+                "Component fraud-rules: add backstage.io/techdocs-ref so docs show up"
+            ], f

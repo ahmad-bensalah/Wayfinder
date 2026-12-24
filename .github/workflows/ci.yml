@@ -111,7 +111,9 @@ jobs:
           TECHDOCS_S3_ENDPOINT: http://localhost:9001
         run: |
           cd tools && uv sync --locked --extra techdocs && cd ..
-          for f in demo/repos/{payments,discovery}/*/catalog-info.yaml; do
+          # every demo repo with docs; fraud-rules has none on purpose
+          for d in demo/repos/{payments,discovery}/*/mkdocs.yml; do
+            f="$(dirname "$d")/catalog-info.yaml"
             tools/.venv/bin/wayfinder catalog-check "$f"
             (cd "$(dirname "$f")" && ../../../../tools/.venv/bin/wayfinder techdocs publish)
           done

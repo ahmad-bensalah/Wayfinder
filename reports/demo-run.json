@@ -1,21 +1,21 @@
 {
-  "started_at": "2026-12-24T17:09:26+00:00",
+  "started_at": "2026-12-24T19:09:00+00:00",
   "python_service": {
     "service": "payments/pricing-api",
-    "task_id": "0f820694-3e00-40c0-be47-397ff8cacaa9",
-    "seconds_to_repo": 4.1,
-    "seconds_to_ci_green": 24.2,
-    "seconds_to_running_in_dev": 44.5,
-    "seconds_promote_to_staging": 40.6
+    "task_id": "e8c18bcf-0719-4761-ba55-d7de37f35c01",
+    "seconds_to_repo": 2.0,
+    "seconds_to_ci_green": 32.1,
+    "seconds_to_running_in_dev": 47.3,
+    "seconds_promote_to_staging": 40.5
   },
   "test_environment": {
-    "environment": "env-demo-171051",
-    "task_id": "15370c37-e926-4c4f-ab1a-37c4ca09d52a",
+    "environment": "env-demo-191028",
+    "task_id": "b3e21dbf-2ffc-42c7-b182-2ea48c96d585",
     "merge_request": 1,
     "seconds_to_merge_request": 2.0,
-    "seconds_to_namespace": 38.0,
+    "seconds_to_namespace": 36.0,
     "ttl_minutes": 5,
     "task_output": null,
-    "deleted_by_cleanup_after_seconds": 362.6
+    "deleted_by_cleanup_after_seconds": 365.7
   }
 }

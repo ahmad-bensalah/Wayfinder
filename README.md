@@ -47,13 +47,13 @@ environment that deletes itself when its time is up.
 ## A new service before the coffee cools
 
 <p align="center">
-  <img src="assets/scenario.gif" alt="Three panels. Lina, on the payments team, needs a new pricing-api; usually that means a ticket and a wait. Lina opens Wayfinder and fills one form: name pricing-api, team Payments. 44.5 seconds later pricing-api runs in payments-dev, with a green CI pipeline, published docs and payments-team as owner." width="900">
+  <img src="assets/scenario.gif" alt="Three panels. Lina, on the payments team, needs a new pricing-api; usually that means a ticket and a wait. Lina opens Wayfinder and fills one form: name pricing-api, team Payments. 47.3 seconds later pricing-api runs in payments-dev, with a green CI pipeline, published docs and payments-team as owner." width="900">
 </p>
 
 The names come from the demo. Lina Haddad is a user of the `payments-team`
 group in [`demo/repos/platform/org/org.yaml`](demo/repos/platform/org/org.yaml),
 and `pricing-api` is the service `make demo` creates with the
-**Create a new Python service** template. The 44.5 seconds come from
+**Create a new Python service** template. The 47.3 seconds come from
 [`reports/demo-run.json`](reports/demo-run.json): template start to the
 Deployment being Available in `payments-dev`.
 
@@ -98,14 +98,20 @@ and even it removes a file from Git first.
 | Groups | `engineering`, with `payments-team`, `discovery-team` and `platform-team` |
 | Users | 5, each in one team |
 | Domain, Systems | `commerce`; `checkout`, `product-discovery`, `wayfinder` |
-| Components | `payments-api`, `ledger-worker`, `search-api`, `catalog-web`, `recommendations`, `wayfinder-portal`, and every service a template creates |
+| Components | `payments-api`, `ledger-worker`, `search-api`, `catalog-web`, `recommendations`, `fraud-rules`, `wayfinder-portal`, and every service a template creates |
+| Not in the catalogue | `payments/settlement-scripts` and `discovery/legacy-indexer`: repos with no `catalog-info.yaml` |
 | APIs | `payments-api` and `search-api` (OpenAPI), with providers and consumers |
 
-Each component links to its Gitea repo and its CI runs, has an owner, a
+Each service links to its Gitea repo and its CI runs, has an owner, a
 lifecycle and a `techdocs-ref`, and its pods show on the Kubernetes tab. A
 repo joins the catalogue when it has a `catalog-info.yaml` at its root;
 there is no register step. `wayfinder catalog-check` fails a pipeline when
 an entity has no owner, type, lifecycle or docs reference.
+
+The demo is not perfect on purpose. Two legacy repos have no
+`catalog-info.yaml`, and `fraud-rules` is catalogued but has no docs yet.
+A real organisation starts with gaps like these, and the adoption dashboard
+exists to show them.
 
 ## Two templates
 
@@ -143,7 +149,9 @@ scrape:
 | `wayfinder_service_lead_time_seconds{service}` | Scaffolder task start to the service's `<team>-dev` Deployment becoming Available |
 
 The Grafana dashboard **Wayfinder adoption** shows them, with coverage over
-time. After the final `make demo` below it read 100 % catalogue coverage (6 of 6 team repos), 100 % docs coverage (7 of 7 components), 2 template runs and 39.2 s to create `pricing-api`.
+time. After the `make demo` below it read 78 % catalogue coverage (7 of 9
+team repos), 88 % docs coverage (7 of 8 components), 2 template runs and
+45.0 s to create `pricing-api`.
 
 ## Measured on a real run
 
@@ -154,21 +162,21 @@ again.
 
 | Step | Time |
 |---|---|
-| `make up`: cluster, Gitea, images, Argo CD, platform, 6 TechDocs pipelines green | 464 s |
-| **Python service**: scaffolder task done, repo pushed | 4.1 s |
-| CI green (lint, test, build, push, deploy-dev, docs) | 24.2 s |
-| **Running in `payments-dev`** | **44.5 s** |
-| Tag `v0.1.0` to running in `payments-staging` | 40.6 s |
+| `make up`: cluster, Gitea, images, Argo CD, platform, 6 TechDocs pipelines green | 449 s |
+| **Python service**: scaffolder task done, repo pushed | 2.0 s |
+| CI green (lint, test, build, push, deploy-dev, docs) | 32.1 s |
+| **Running in `payments-dev`** | **47.3 s** |
+| Tag `v0.1.0` to running in `payments-staging` | 40.5 s |
 | **Test environment**: merge request opened | 2.0 s |
-| Merged, and the namespace exists with its quota | 38.0 s |
-| Namespace gone again, with a 5 minute TTL | 362.6 s |
-| `make demo` in total | 448 s |
+| Merged, and the namespace exists with its quota | 36.0 s |
+| Namespace gone again, with a 5 minute TTL | 365.7 s |
+| `make demo` in total | 454 s |
 
 Times count from the start of each template run, except promotion, which
 counts from the tag. They are polled every 2 to 10 seconds, so each can be
-up to one poll late. Two earlier `make up` runs the same day took 367 s and
-429 s. The exporter, which reads
-the Kubernetes timestamps, gave 39.2 s for the same service.
+up to one poll late. Earlier clean `make up` runs the same
+day took 367 s, 429 s and 464 s. The exporter, which reads
+the Kubernetes timestamps, gave 45.0 s for the same service.
 [`reports/demo-run.json`](reports/demo-run.json) has the raw values.
 
 **Disk.** `make storage` measured 11 GB with everything running:
@@ -186,7 +194,7 @@ the Kubernetes timestamps, gave 39.2 s for the same service.
 | image kindest/node:v1.31.0 | 1.4GB |
 | backstage/node_modules (build only) | 1.3GB |
 | backstage/packages/backend/dist (build only) | 16MB |
-| tools/.venv (build only) | 119MB |
+| tools/.venv (build only) | 34MB |
 | **total** | **11GB** |
 
 That is more than the 5 GB first estimated. Most of it is the Kind node:
@@ -199,7 +207,7 @@ delete them.
 
 <table>
   <tr>
-    <td width="50%"><b>Catalogue</b><br>Every component with its system, owner and lifecycle.<br><br><img src="assets/screenshots/catalogue.png" alt="Backstage catalogue listing seven components with systems and owner teams"></td>
+    <td width="50%"><b>Catalogue</b><br>Every component with its system, owner and lifecycle.<br><br><img src="assets/screenshots/catalogue.png" alt="Backstage catalogue listing the components with systems and owner teams"></td>
     <td width="50%"><b>TechDocs</b><br>The docs of <code>payments-api</code>, built in CI and read from MinIO.<br><br><img src="assets/screenshots/techdocs.png" alt="TechDocs page of payments-api with owner, system and Kubernetes id"></td>
   </tr>
   <tr>
@@ -212,7 +220,7 @@ delete them.
   </tr>
   <tr>
     <td><b>Gitea</b><br>The new repo's pipelines, with the GitLab-style theme.<br><br><img src="assets/screenshots/gitea.png" alt="Gitea Actions page of payments/pricing-api with green ci and promote runs"></td>
-    <td></td>
+    <td><b>Merge request</b><br>The file the test environment form adds to <code>platform/gitops</code>.<br><br><img src="assets/screenshots/merge-request.png" alt="Gitea merge request on platform/gitops adding environments/demo file with team, size and ttlMinutes"></td>
   </tr>
 </table>
 
@@ -224,8 +232,8 @@ To take them again on a running demo:
 
 You need Docker, `kind`, `kubectl`, `helm`, `uv`, `git` and Node 24
 (Backstage 1.58 refuses older versions), and 11 GB of disk. During
-`make demo`, `docker stats` showed 2.6 GiB of memory for the Kind node,
-173 MiB for Gitea and 31 MiB for the runner, plus each CI job's container
+`make demo`, `docker stats` showed 2.2 GiB of memory for the Kind node,
+178 MiB for Gitea and 24 MiB for the runner, plus each CI job's container
 while it runs.
 
 ```bash
@@ -300,7 +308,7 @@ CI runs `tofu validate` and `tofu test`, which plans three cases against a
 mocked azurerm provider and needs no credentials.
 
 One `Standard_B1s` (1 vCPU, 1 GiB) is enough for k3s and Argo CD, not for
-the whole Wayfinder stack, which used 2.6 GiB on Kind; `vm_size` can be
+the whole Wayfinder stack, which used 2.2 GiB on Kind; `vm_size` can be
 raised to a billed size.
 
 ```bash
@@ -370,7 +378,7 @@ Helm 3, MinIO, mkdocs with mkdocs-techdocs-core, Prometheus v3.16.0, Grafana
 - **One shared token.** Pipelines, the portal and the exporter use the Gitea
   admin's token, stored as organisation secrets. A real setup would use a bot
   user per purpose with the smallest scopes.
-- **Demo services are stubs.** The five demo components run
+- **Demo services are stubs.** The five demo services run
   `traefik/whoami`; their catalogue entries, docs and pipelines are real.
   Only template-created services run their own code.
 - **Merges are done by the demo.** `make demo` merges the test environment
