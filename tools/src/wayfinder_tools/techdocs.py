@@ -12,6 +12,7 @@ import json
 import mimetypes
 import os
 import subprocess
+import sys
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -21,8 +22,9 @@ from .catalog import docs_entity, entity_ref, load_entities
 
 
 def build(repo_dir: Path, site_dir: Path) -> None:
+    # Same interpreter as this CLI, so a venv works without being activated.
     subprocess.run(
-        ["mkdocs", "build", "--strict", "--site-dir", str(site_dir)],
+        [sys.executable, "-m", "mkdocs", "build", "--strict", "--site-dir", str(site_dir)],
         cwd=repo_dir,
         check=True,
     )
