@@ -1,0 +1,20 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: ${{ values.name }}
+  description: ${{ values.description }}
+  annotations:
+    backstage.io/kubernetes-id: ${{ values.name }}
+    backstage.io/techdocs-ref: dir:.
+  links:
+    - url: ${{ values.giteaUrl }}/${{ values.team }}/${{ values.name }}
+      title: Repository
+      icon: github
+    - url: ${{ values.giteaUrl }}/${{ values.team }}/${{ values.name }}/actions
+      title: CI pipelines
+      icon: dashboard
+  tags: [python]
+spec:
+  type: service
+  lifecycle: experimental
+  owner: ${{ values.owner }}

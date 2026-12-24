@@ -1,0 +1,23 @@
+backstage:
+  image: wayfinder-backstage:local   # loaded into Kind by `make up`
+  pullPolicy: IfNotPresent
+  nodePort: 30007
+  replicas: 1
+  resources:
+    requests: { cpu: 200m, memory: 512Mi }
+    limits: { memory: 1536Mi }
+
+# Kubernetes Secret created by `make up`; never stored in git.
+existingSecret: wayfinder-portal-secrets
+
+gitea:
+  host: gitea.127.0.0.1.nip.io:3001
+  baseUrl: http://gitea.127.0.0.1.nip.io:3001
+
+techdocs:
+  s3Endpoint: http://minio.wayfinder.svc:9000
+
+postgres:
+  image: postgres:16-alpine
+  storage: 1Gi
+  user: backstage

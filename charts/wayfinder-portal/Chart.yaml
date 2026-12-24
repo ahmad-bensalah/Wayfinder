@@ -1,0 +1,6 @@
+apiVersion: v2
+name: wayfinder-portal
+description: Wayfinder's Backstage app with its PostgreSQL database.
+type: application
+version: 0.1.0
+appVersion: "1.58.0"

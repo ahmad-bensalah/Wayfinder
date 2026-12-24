@@ -1,0 +1,14 @@
+exporter:
+  image: wayfinder-tools:local
+  backstageUrl: http://wayfinder-portal:7007
+  giteaUrl: http://gitea.127.0.0.1.nip.io:3001
+  coverageGroups: payments,discovery   # Gitea groups whose repos are services
+  existingSecret: wayfinder-portal-secrets
+prometheus:
+  image: quay.io/prometheus/prometheus:v3.16.0-distroless
+  nodePort: 30090
+  retention: 2d
+  scrapeInterval: 30s
+grafana:
+  image: grafana/grafana:13.4.1-distroless-slim
+  nodePort: 30300

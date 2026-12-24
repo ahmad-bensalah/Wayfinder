@@ -1,0 +1,9 @@
+apiVersion: backstage.io/v1alpha1
+kind: Location
+metadata:
+  name: wayfinder-templates
+  description: Self-service actions offered by the platform team.
+spec:
+  targets:
+    - ./python-service/template.yaml
+    - ./test-environment/template.yaml

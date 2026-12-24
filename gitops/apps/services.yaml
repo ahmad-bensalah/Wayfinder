@@ -1,0 +1,38 @@
+# One Application per services/<service>/<env>.yaml file.
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: services
+  namespace: argocd
+spec:
+  goTemplate: true
+  goTemplateOptions: ["missingkey=error"]
+  generators:
+    - git:
+        repoURL: http://gitea.127.0.0.1.nip.io:3001/platform/gitops.git
+        revision: main
+        requeueAfterSeconds: 20
+        files: [{ path: "services/*/*.yaml" }]
+  template:
+    metadata:
+      name: '{{.service}}-{{.env}}'
+      labels: { wayfinder.io/kind: service, wayfinder.io/team: '{{.team}}' }
+      finalizers: [resources-finalizer.argocd.argoproj.io]
+    spec:
+      project: default
+      source:
+        repoURL: '{{.chart.repoURL}}'
+        targetRevision: '{{.chart.revision}}'
+        path: '{{.chart.path}}'
+        helm:
+          parameters:
+            - { name: service, value: '{{.service}}' }
+            - { name: team, value: '{{.team}}' }
+            - { name: env, value: '{{.env}}' }
+            - { name: image, value: '{{.image}}' }
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: '{{.team}}-{{.env}}'
+      syncPolicy:
+        automated: { prune: true, selfHeal: true }
+        syncOptions: [CreateNamespace=true]

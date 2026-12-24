@@ -1,0 +1,5 @@
+service: ${{ values.name }}
+team: ${{ values.team }}
+env: dev
+image: ""        # set by Argo CD from platform/gitops
+replicas: 1

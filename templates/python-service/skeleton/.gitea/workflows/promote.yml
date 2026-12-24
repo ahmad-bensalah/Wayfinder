@@ -1,0 +1,18 @@
+# Push a v* tag to run the image that is in dev in staging too.
+name: promote
+on:
+  push:
+    tags: ['v*']
+
+env:
+  GITEA_URL: http://gitea.127.0.0.1.nip.io:3001
+
+jobs:
+  promote-staging:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Copy the dev image to staging in platform/gitops
+        env:
+          GITEA_USERNAME: ${{ secrets.WAYFINDER_GITEA_USER }}
+          GITEA_TOKEN: ${{ secrets.WAYFINDER_GITEA_TOKEN }}
+        run: wayfinder gitops promote --service "${{ github.event.repository.name }}" --from dev --to staging

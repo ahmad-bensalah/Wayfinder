@@ -1,0 +1,37 @@
+{{- $size := index .Values.sizes .Values.size | required "size must be small or medium" -}}
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: env-{{ .Values.name }}
+  labels:
+    wayfinder.io/environment: "true"
+    wayfinder.io/environment-name: {{ .Values.name | quote }}
+    wayfinder.io/team: {{ .Values.team | quote }}
+    wayfinder.io/ttl-minutes: {{ .Values.ttlMinutes | quote }}
+  annotations:
+    wayfinder.io/owner: {{ .Values.owner | quote }}
+    wayfinder.io/reason: {{ .Values.reason | quote }}
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: env-quota
+  namespace: env-{{ .Values.name }}
+spec:
+  hard:
+    requests.cpu: {{ $size.cpu | quote }}
+    requests.memory: {{ $size.memory | quote }}
+    limits.cpu: {{ $size.cpu | quote }}
+    limits.memory: {{ $size.memory | quote }}
+    pods: {{ $size.pods | quote }}
+---
+apiVersion: v1
+kind: LimitRange
+metadata:
+  name: env-defaults
+  namespace: env-{{ .Values.name }}
+spec:
+  limits:
+    - type: Container
+      default: { cpu: 250m, memory: 256Mi }
+      defaultRequest: { cpu: 50m, memory: 64Mi }

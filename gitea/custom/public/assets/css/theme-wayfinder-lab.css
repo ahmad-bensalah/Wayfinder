@@ -1,0 +1,53 @@
+/* Wayfinder "lab" theme for Gitea: GitLab-style colours on top of Gitea's light theme.
+   It changes colours only; the layout and the product underneath stay Gitea. */
+@import url("./theme-gitea-light.css");
+
+:root {
+  --color-primary: #1f75cb;
+  --color-primary-contrast: #ffffff;
+  --color-primary-dark-1: #1068bf;
+  --color-primary-dark-2: #0b5cad;
+  --color-primary-dark-3: #064787;
+  --color-primary-light-1: #428fdc;
+  --color-primary-light-2: #63a6e9;
+  --color-primary-light-3: #96c3ef;
+  --color-primary-light-4: #cbe2f9;
+  --color-primary-light-5: #e9f3fc;
+  --color-primary-light-6: #f2f8fd;
+  --color-primary-light-7: #f8fbfe;
+  --color-primary-alpha-10: #1f75cb19;
+  --color-primary-alpha-20: #1f75cb33;
+  --color-primary-alpha-30: #1f75cb4b;
+  --color-primary-alpha-40: #1f75cb66;
+  --color-primary-alpha-50: #1f75cb80;
+  --color-primary-hover: #1068bf;
+  --color-primary-active: #0b5cad;
+  --color-nav-bg: #2f2a6b;
+  --color-nav-hover-bg: #45409a;
+  --color-nav-text: #ffffff;
+  --color-header-wrapper: #fbfafd;
+  --color-body: #ffffff;
+  --color-box-header: #fbfafd;
+  --color-text: #333238;
+  --color-text-light: #535158;
+  --color-text-light-1: #626168;
+  --color-text-light-2: #737278;
+  --color-green: #108548;
+  --color-red: #dd2b0e;
+  --color-orange: #e9760a;
+  --color-purple: #7b58cf;
+  --color-accent: #fc6d26;
+  --color-small-accent: #fff1e9;
+  --color-active-line: #fff1e9;
+  --border-radius: 4px;
+  --fonts-proportional: "Inter", -apple-system, "Segoe UI", Roboto, "Noto Sans", Ubuntu, sans-serif;
+}
+
+/* Top bar in the dark indigo and orange accent of a GitLab-style UI. */
+#navbar { background: var(--color-nav-bg) !important; border-bottom: 3px solid var(--color-accent); }
+#navbar .item, #navbar .item svg, #navbar a { color: var(--color-nav-text) !important; }
+#navbar .item:hover { background: var(--color-nav-hover-bg) !important; }
+#navbar .dropdown .menu .item, #navbar .dropdown .menu a { color: var(--color-text) !important; }
+.ui.primary.button, .ui.primary.buttons .button { background: var(--color-primary); }
+.ui.green.button, .ui.green.buttons .button { background: #108548; }
+.repository .header-wrapper { background: var(--color-header-wrapper); }

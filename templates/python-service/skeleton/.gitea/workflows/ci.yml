@@ -1,0 +1,69 @@
+# lint -> test -> build + push -> deploy to dev, and docs in parallel.
+name: ci
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+env:
+  GITEA_URL: http://gitea.127.0.0.1.nip.io:3001
+  REGISTRY: gitea.127.0.0.1.nip.io:3001
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: ruff check . && ruff format --check .
+
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pytest -q
+
+  build:
+    needs: [lint, test]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and push the image
+        env:
+          GITEA_USERNAME: ${{ secrets.WAYFINDER_GITEA_USER }}
+          GITEA_TOKEN: ${{ secrets.WAYFINDER_GITEA_TOKEN }}
+        run: |
+          TAG=$(echo "$GITHUB_SHA" | cut -c1-12)
+          LOCAL="wayfinder-build/${{ github.event.repository.name }}:$TAG"
+          docker build -t "$LOCAL" .
+          docker save "$LOCAL" -o image.tar
+          docker rmi "$LOCAL"   # keep the host's image store small
+          crane auth login "$REGISTRY" -u "$GITEA_USERNAME" -p "$GITEA_TOKEN" --insecure
+          crane push --insecure image.tar "$REGISTRY/${{ github.repository }}:$TAG"
+
+  deploy-dev:
+    needs: [build]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Point dev at the new image in platform/gitops
+        env:
+          GITEA_USERNAME: ${{ secrets.WAYFINDER_GITEA_USER }}
+          GITEA_TOKEN: ${{ secrets.WAYFINDER_GITEA_TOKEN }}
+        run: |
+          TAG=$(echo "$GITHUB_SHA" | cut -c1-12)
+          wayfinder gitops deploy \
+            --service "${{ github.event.repository.name }}" \
+            --team "${{ github.repository_owner }}" --env dev \
+            --image "$REGISTRY/${{ github.repository }}:$TAG" \
+            --chart-repo "$GITEA_URL/${{ github.repository }}.git"
+
+  docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: wayfinder catalog-check catalog-info.yaml
+      - name: Build and publish TechDocs
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.TECHDOCS_S3_ACCESS_KEY }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.TECHDOCS_S3_SECRET_KEY }}
+          TECHDOCS_S3_ENDPOINT: ${{ secrets.TECHDOCS_S3_ENDPOINT }}
+        run: wayfinder techdocs publish --catalog-info catalog-info.yaml --bucket techdocs

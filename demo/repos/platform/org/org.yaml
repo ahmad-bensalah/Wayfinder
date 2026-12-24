@@ -1,0 +1,88 @@
+# Demo people and teams. The names are made up for the demo.
+apiVersion: backstage.io/v1alpha1
+kind: Group
+metadata:
+  name: engineering
+  description: All product and platform teams.
+spec:
+  type: department
+  children: [payments-team, discovery-team, platform-team]
+---
+apiVersion: backstage.io/v1alpha1
+kind: Group
+metadata:
+  name: payments-team
+  description: Owns checkout payments and the ledger.
+  links:
+    - url: http://gitea.127.0.0.1.nip.io:3001/payments
+      title: Gitea group
+spec:
+  type: team
+  parent: engineering
+  children: []
+---
+apiVersion: backstage.io/v1alpha1
+kind: Group
+metadata:
+  name: discovery-team
+  description: Owns search, the storefront pages and recommendations.
+  links:
+    - url: http://gitea.127.0.0.1.nip.io:3001/discovery
+      title: Gitea group
+spec:
+  type: team
+  parent: engineering
+  children: []
+---
+apiVersion: backstage.io/v1alpha1
+kind: Group
+metadata:
+  name: platform-team
+  description: Runs Wayfinder, the GitOps repo and the Kubernetes cluster.
+  links:
+    - url: http://gitea.127.0.0.1.nip.io:3001/platform
+      title: Gitea group
+spec:
+  type: team
+  parent: engineering
+  children: []
+---
+apiVersion: backstage.io/v1alpha1
+kind: User
+metadata:
+  name: lina.haddad
+spec:
+  profile: { displayName: Lina Haddad, email: lina.haddad@wayfinder.test }
+  memberOf: [payments-team]
+---
+apiVersion: backstage.io/v1alpha1
+kind: User
+metadata:
+  name: omar.benali
+spec:
+  profile: { displayName: Omar Benali, email: omar.benali@wayfinder.test }
+  memberOf: [payments-team]
+---
+apiVersion: backstage.io/v1alpha1
+kind: User
+metadata:
+  name: sara.mansouri
+spec:
+  profile: { displayName: Sara Mansouri, email: sara.mansouri@wayfinder.test }
+  memberOf: [discovery-team]
+---
+apiVersion: backstage.io/v1alpha1
+kind: User
+metadata:
+  name: youssef.karim
+spec:
+  profile: { displayName: Youssef Karim, email: youssef.karim@wayfinder.test }
+  memberOf: [discovery-team]
+---
+apiVersion: backstage.io/v1alpha1
+kind: User
+metadata:
+  name: nadia.cherif
+spec:
+  profile: { displayName: Nadia Cherif, email: nadia.cherif@wayfinder.test }
+  memberOf: [platform-team]

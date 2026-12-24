@@ -1,0 +1,137 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  python:
+    name: Python tools (ruff, pytest)
+    runs-on: ubuntu-24.04
+    defaults: { run: { working-directory: tools } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync --locked
+      - run: uv run ruff check . && uv run ruff format --check .
+      - run: uv run pytest -q
+
+  backstage:
+    name: Backstage (tsc, lint, jest, build)
+    runs-on: ubuntu-24.04
+    defaults: { run: { working-directory: backstage } }
+    env:
+      YARN: node .yarn/releases/yarn-4.13.0.cjs
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - uses: actions/cache@v4
+        with:
+          path: backstage/.yarn/cache
+          key: yarn-${{ hashFiles('backstage/yarn.lock') }}
+      - run: $YARN install --immutable
+      - run: $YARN tsc
+      - run: $YARN lint:all
+      - run: CI=1 $YARN test:all --passWithNoTests
+      - run: $YARN build:backend
+
+  skeleton:
+    name: Python service template renders and passes its own checks
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - uses: azure/setup-helm@v4
+        with: { version: v3.16.4 }
+      - run: bash scripts/test-skeleton.sh
+
+  charts:
+    name: helm lint and render
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/setup-helm@v4
+        with: { version: v3.16.4 }
+      - name: helm lint
+        run: for c in charts/*/; do helm lint --strict "$c"; done
+      - name: render every chart
+        run: |
+          helm template t charts/test-environment --set name=ci >/dev/null
+          helm template t charts/demo-service --set service=ci >/dev/null
+          for c in wayfinder-portal minio metrics env-cleanup; do helm template t charts/$c >/dev/null; done
+      - name: Argo CD manifests are valid YAML with the expected kinds
+        run: |
+          python3 - <<'EOF'
+          import pathlib, yaml
+          for f in sorted(pathlib.Path("gitops").rglob("*.yaml")):
+              for d in yaml.safe_load_all(f.read_text()):
+                  if d and "kind" in d:
+                      assert d["kind"] in {"Application", "ApplicationSet"}, f
+                  elif d:
+                      assert {"service", "team", "env", "image", "chart"} <= d.keys(), f
+              print("ok", f)
+          EOF
+
+  opentofu:
+    name: OpenTofu (fmt, validate, test with a mocked provider)
+    runs-on: ubuntu-24.04
+    defaults: { run: { working-directory: infra/azure } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: opentofu/setup-opentofu@v1
+        with: { tofu_version: 1.13.13 }
+      - run: tofu fmt -check -recursive
+      - run: tofu init -backend=false -input=false
+      - run: tofu validate
+      - name: tofu test (plans against a mocked azurerm provider, no credentials)
+        run: tofu test
+
+  techdocs:
+    name: TechDocs build and publish to MinIO
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - name: Start MinIO with a techdocs bucket
+        run: |
+          docker run -d --name minio -p 9001:9000 \
+            -e MINIO_ROOT_USER=ci-user -e MINIO_ROOT_PASSWORD=ci-password-only-for-this-job \
+            --entrypoint sh pgsty/minio:RELEASE.2026-08-04T00-00-00Z \
+            -c 'mkdir -p /data/techdocs && minio server /data'
+          for i in $(seq 30); do curl -fs localhost:9001/minio/health/ready && break; sleep 1; done
+      - name: Build and publish every demo service's docs
+        env:
+          AWS_ACCESS_KEY_ID: ci-user
+          AWS_SECRET_ACCESS_KEY: ci-password-only-for-this-job
+          TECHDOCS_S3_ENDPOINT: http://localhost:9001
+        run: |
+          cd tools && uv sync --locked --extra techdocs && cd ..
+          for f in demo/repos/{payments,discovery}/*/catalog-info.yaml; do
+            tools/.venv/bin/wayfinder catalog-check "$f"
+            (cd "$(dirname "$f")" && ../../../../tools/.venv/bin/wayfinder techdocs publish)
+          done
+          # the portal's own docs live next to the org data
+          (cd demo/repos/platform/org && ../../../../tools/.venv/bin/wayfinder techdocs publish \
+            --catalog-info systems.yaml --bucket techdocs)
+      - name: Every site is in the bucket with its metadata
+        env:
+          AWS_ACCESS_KEY_ID: ci-user
+          AWS_SECRET_ACCESS_KEY: ci-password-only-for-this-job
+        run: |
+          tools/.venv/bin/python - <<'EOF'
+          import boto3
+          s3 = boto3.client("s3", endpoint_url="http://localhost:9001", region_name="us-east-1")
+          keys = {o["Key"] for o in s3.list_objects_v2(Bucket="techdocs")["Contents"]}
+          for name in [
+              "payments-api", "ledger-worker", "search-api", "catalog-web", "recommendations",
+              "wayfinder-portal",
+          ]:
+              assert f"default/component/{name}/index.html" in keys, name
+              assert f"default/component/{name}/techdocs_metadata.json" in keys, name
+          print(len(keys), "objects, 6 sites")
+          EOF

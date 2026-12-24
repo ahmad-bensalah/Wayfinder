@@ -1,0 +1,65 @@
+apiVersion: backstage.io/v1alpha1
+kind: Domain
+metadata:
+  name: commerce
+  description: Everything a customer touches to find and buy a product.
+spec:
+  owner: group:default/engineering
+---
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: checkout
+  description: Payment capture and the ledger behind it.
+spec:
+  owner: group:default/payments-team
+  domain: commerce
+---
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: product-discovery
+  description: Search, product pages and recommendations.
+spec:
+  owner: group:default/discovery-team
+  domain: commerce
+---
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: wayfinder
+  description: The internal developer portal and the platform behind it.
+spec:
+  owner: group:default/platform-team
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: wayfinder-portal
+  description: The Wayfinder Backstage app, deployed by Argo CD.
+  annotations:
+    backstage.io/kubernetes-id: wayfinder-portal
+    backstage.io/techdocs-ref: dir:.
+  links:
+    - url: http://localhost:8080/applications/argocd/wayfinder-portal
+      title: Argo CD application
+      icon: dashboard
+spec:
+  type: website
+  lifecycle: production
+  owner: group:default/platform-team
+  system: wayfinder
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: platform-gitops
+  description: The GitOps repo Argo CD syncs; services and test environments are files in it.
+  links:
+    - url: http://gitea.127.0.0.1.nip.io:3001/platform/gitops
+      title: Repository
+      icon: github
+spec:
+  type: git-repository
+  owner: group:default/platform-team
+  system: wayfinder

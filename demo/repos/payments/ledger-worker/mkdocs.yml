@@ -1,0 +1,7 @@
+site_name: ledger-worker
+site_description: Writes every settled payment to the double-entry ledger.
+nav:
+  - Overview: index.md
+  - Runbook: runbook.md
+plugins:
+  - techdocs-core

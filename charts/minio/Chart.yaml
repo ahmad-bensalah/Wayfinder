@@ -1,0 +1,6 @@
+apiVersion: v2
+name: wayfinder-minio
+description: MinIO (S3) for the TechDocs sites built in CI.
+type: application
+version: 0.1.0
+appVersion: "RELEASE.2026-08-04T00-00-00Z"

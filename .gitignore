@@ -1,0 +1,21 @@
+# local secrets and state of the demo
+.wayfinder/
+.env
+*.env
+# generated at make up from Gitea's own locale file
+gitea/custom/options/locale/
+# Python
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+site/
+# OpenTofu
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+terraform.tfvars
+# screenshot script leaves these when a page did not load
+*.failed.png

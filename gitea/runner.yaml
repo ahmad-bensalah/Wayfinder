@@ -1,0 +1,22 @@
+# act_runner config. @GITEA_IP@ is filled in by scripts/gitea-up.sh.
+log:
+  level: info
+runner:
+  file: /data/.runner
+  capacity: 2
+  timeout: 30m
+  labels:
+    # Jobs run in the Wayfinder CI image (Python, Node, git, docker CLI, mkdocs).
+    - "ubuntu-latest:docker://wayfinder-ci:local"
+cache:
+  enabled: false
+container:
+  network: kind
+  # Job containers reach Gitea by the same name the browser uses.
+  options: "--add-host=gitea.127.0.0.1.nip.io:@GITEA_IP@ --add-host=minio.localhost:host-gateway"
+  privileged: false
+  valid_volumes: []
+  # Empty: the host docker socket is mounted into job containers, so a
+  # pipeline can build and push images.
+  docker_host: ""
+  force_pull: false

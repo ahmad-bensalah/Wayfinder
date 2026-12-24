@@ -1,0 +1,4 @@
+image: wayfinder-tools:local
+schedule: "*/5 * * * *"
+giteaUrl: http://gitea.127.0.0.1.nip.io:3001
+existingSecret: wayfinder-portal-secrets

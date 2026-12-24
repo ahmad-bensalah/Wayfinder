@@ -1,0 +1,10 @@
+# Organisation data for the Wayfinder demo: groups, users, domain and systems.
+apiVersion: backstage.io/v1alpha1
+kind: Location
+metadata:
+  name: wayfinder-org
+  description: Teams, people, the commerce domain and its systems.
+spec:
+  targets:
+    - ./org.yaml
+    - ./systems.yaml

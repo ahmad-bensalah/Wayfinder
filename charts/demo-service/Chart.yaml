@@ -1,0 +1,5 @@
+apiVersion: v2
+name: demo-service
+description: Stub workload for a demo catalogue service (a tiny HTTP echo server).
+type: application
+version: 0.1.0

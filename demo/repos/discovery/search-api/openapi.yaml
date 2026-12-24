@@ -1,0 +1,12 @@
+openapi: 3.0.3
+info:
+  title: search-api
+  version: 1.0.0
+  description: Full-text product search over the catalogue index.
+paths:
+  /healthz:
+    get:
+      summary: Liveness probe
+      responses:
+        '200':
+          description: The service is up.

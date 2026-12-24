@@ -1,0 +1,12 @@
+openapi: 3.0.3
+info:
+  title: payments-api
+  version: 1.0.0
+  description: Takes card payments and refunds for the checkout flow.
+paths:
+  /healthz:
+    get:
+      summary: Liveness probe
+      responses:
+        '200':
+          description: The service is up.

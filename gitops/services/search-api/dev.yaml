@@ -1,0 +1,6 @@
+# Demo stub: the workload is a tiny HTTP echo server, the catalogue entry is real.
+service: search-api
+team: discovery
+env: dev
+image: traefik/whoami:v1.12.0
+chart: { repoURL: http://gitea.127.0.0.1.nip.io:3001/platform/gitops.git, revision: main, path: charts/demo-service }

@@ -1,0 +1,22 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: catalog-web
+  description: Storefront pages that list and filter products.
+  annotations:
+    backstage.io/kubernetes-id: catalog-web
+    backstage.io/techdocs-ref: dir:.
+  links:
+    - url: http://gitea.127.0.0.1.nip.io:3001/discovery/catalog-web
+      title: Repository
+      icon: github
+    - url: http://gitea.127.0.0.1.nip.io:3001/discovery/catalog-web/actions
+      title: CI pipelines
+      icon: dashboard
+spec:
+  type: website
+  lifecycle: production
+  owner: group:default/discovery-team
+  system: product-discovery
+  consumesApis:
+    - search-api

@@ -1,0 +1,10 @@
+#cloud-config
+# k3s (single node, Traefik off) and Argo CD. A small swap file helps the 1 GiB B1s.
+package_update: true
+runcmd:
+  - fallocate -l 1G /swapfile && chmod 600 /swapfile && mkswap /swapfile && swapon /swapfile
+  - echo '/swapfile none swap sw 0 0' >> /etc/fstab
+  - curl -sfL https://get.k3s.io | INSTALL_K3S_VERSION='${k3s_version}' sh -s - --disable traefik --tls-san ${public_ip} --write-kubeconfig-mode 0640
+  - until /usr/local/bin/kubectl get nodes; do sleep 5; done
+  - /usr/local/bin/kubectl create namespace argocd
+  - /usr/local/bin/kubectl apply -n argocd --server-side -f https://raw.githubusercontent.com/argoproj/argo-cd/${argocd_version}/manifests/install.yaml

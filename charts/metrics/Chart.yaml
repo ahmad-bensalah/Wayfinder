@@ -1,0 +1,5 @@
+apiVersion: v2
+name: wayfinder-metrics
+description: Adoption metrics exporter, Prometheus and a Grafana dashboard.
+type: application
+version: 0.1.0

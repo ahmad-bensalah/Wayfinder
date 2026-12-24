@@ -1,0 +1,35 @@
+{% raw %}apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Values.service }}
+  labels: &labels
+    app.kubernetes.io/name: {{ .Values.service }}
+    backstage.io/kubernetes-id: {{ .Values.service }}
+    wayfinder.io/team: {{ .Values.team }}
+    wayfinder.io/env: {{ .Values.env }}
+spec:
+  replicas: {{ .Values.replicas }}
+  selector: { matchLabels: { app.kubernetes.io/name: {{ .Values.service }} } }
+  template:
+    metadata: { labels: *labels }
+    spec:
+      containers:
+        - name: app
+          image: {{ required "image is set by platform/gitops" .Values.image }}
+          env: [{ name: WAYFINDER_ENV, value: {{ .Values.env | quote }} }]
+          ports: [{ name: http, containerPort: 8080 }]
+          readinessProbe: { httpGet: { path: /healthz, port: http }, periodSeconds: 5 }
+          livenessProbe: { httpGet: { path: /healthz, port: http }, periodSeconds: 20 }
+          resources:
+            requests: { cpu: 10m, memory: 32Mi }
+            limits: { memory: 64Mi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Values.service }}
+  labels: { backstage.io/kubernetes-id: {{ .Values.service }} }
+spec:
+  selector: { app.kubernetes.io/name: {{ .Values.service }} }
+  ports: [{ name: http, port: 80, targetPort: http }]
+{% endraw %}

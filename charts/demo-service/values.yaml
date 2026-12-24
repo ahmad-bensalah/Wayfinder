@@ -1,0 +1,5 @@
+service: example
+team: payments
+env: dev
+replicas: 1
+image: traefik/whoami:v1.12.0

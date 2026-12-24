@@ -1,0 +1,7 @@
+site_name: wayfinder-portal
+site_description: How to use Wayfinder and what runs behind it.
+nav:
+  - Using Wayfinder: index.md
+  - Platform runbook: runbook.md
+plugins:
+  - techdocs-core

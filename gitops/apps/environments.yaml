@@ -1,0 +1,40 @@
+# One test environment per environments/<name>.yaml file. Removing the file
+# (merge request or cleanup job) removes the namespace with everything in it.
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: environments
+  namespace: argocd
+spec:
+  goTemplate: true
+  goTemplateOptions: ["missingkey=error"]
+  generators:
+    - git:
+        repoURL: http://gitea.127.0.0.1.nip.io:3001/platform/gitops.git
+        revision: main
+        requeueAfterSeconds: 20
+        files: [{ path: "environments/*.yaml" }]
+  template:
+    metadata:
+      name: 'env-{{.name}}'
+      labels: { wayfinder.io/kind: environment, wayfinder.io/team: '{{.team}}' }
+      finalizers: [resources-finalizer.argocd.argoproj.io]
+    spec:
+      project: default
+      source:
+        repoURL: http://gitea.127.0.0.1.nip.io:3001/platform/gitops.git
+        targetRevision: main
+        path: charts/test-environment
+        helm:
+          parameters:
+            - { name: name, value: '{{.name}}' }
+            - { name: team, value: '{{.team}}' }
+            - { name: owner, value: '{{.owner}}' }
+            - { name: size, value: '{{.size}}' }
+            - { name: ttlMinutes, value: '{{.ttlMinutes}}', forceString: true }
+            - { name: reason, value: '{{.reason}}' }
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: 'env-{{.name}}'
+      syncPolicy:
+        automated: { prune: true, selfHeal: true }

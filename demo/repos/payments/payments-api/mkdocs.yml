@@ -1,0 +1,7 @@
+site_name: payments-api
+site_description: Takes card payments and refunds for the checkout flow.
+nav:
+  - Overview: index.md
+  - Runbook: runbook.md
+plugins:
+  - techdocs-core

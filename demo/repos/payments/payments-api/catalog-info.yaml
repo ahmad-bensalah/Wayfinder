@@ -1,0 +1,35 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: payments-api
+  description: Takes card payments and refunds for the checkout flow.
+  annotations:
+    backstage.io/kubernetes-id: payments-api
+    backstage.io/techdocs-ref: dir:.
+  links:
+    - url: http://gitea.127.0.0.1.nip.io:3001/payments/payments-api
+      title: Repository
+      icon: github
+    - url: http://gitea.127.0.0.1.nip.io:3001/payments/payments-api/actions
+      title: CI pipelines
+      icon: dashboard
+spec:
+  type: service
+  lifecycle: production
+  owner: group:default/payments-team
+  system: checkout
+  providesApis:
+    - payments-api
+---
+apiVersion: backstage.io/v1alpha1
+kind: API
+metadata:
+  name: payments-api
+  description: HTTP API of payments-api.
+spec:
+  type: openapi
+  lifecycle: production
+  owner: group:default/payments-team
+  system: checkout
+  definition:
+    $text: ./openapi.yaml

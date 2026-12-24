@@ -1,0 +1,35 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: search-api
+  description: Full-text product search over the catalogue index.
+  annotations:
+    backstage.io/kubernetes-id: search-api
+    backstage.io/techdocs-ref: dir:.
+  links:
+    - url: http://gitea.127.0.0.1.nip.io:3001/discovery/search-api
+      title: Repository
+      icon: github
+    - url: http://gitea.127.0.0.1.nip.io:3001/discovery/search-api/actions
+      title: CI pipelines
+      icon: dashboard
+spec:
+  type: service
+  lifecycle: production
+  owner: group:default/discovery-team
+  system: product-discovery
+  providesApis:
+    - search-api
+---
+apiVersion: backstage.io/v1alpha1
+kind: API
+metadata:
+  name: search-api
+  description: HTTP API of search-api.
+spec:
+  type: openapi
+  lifecycle: production
+  owner: group:default/discovery-team
+  system: product-discovery
+  definition:
+    $text: ./openapi.yaml

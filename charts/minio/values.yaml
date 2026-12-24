@@ -1,0 +1,5 @@
+image: pgsty/minio:RELEASE.2026-08-04T00-00-00Z   # community build of MinIO
+nodePort: 30900          # S3 API, reachable from the CI runner on the kind network
+storage: 1Gi
+bucket: techdocs
+existingSecret: wayfinder-minio   # MINIO_ROOT_USER / MINIO_ROOT_PASSWORD, created by `make up`

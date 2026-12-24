@@ -1,0 +1,18 @@
+# Build the portal's own docs and publish them to MinIO.
+name: techdocs
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: wayfinder catalog-check systems.yaml
+      - name: Build and publish TechDocs
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.TECHDOCS_S3_ACCESS_KEY }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.TECHDOCS_S3_SECRET_KEY }}
+          TECHDOCS_S3_ENDPOINT: ${{ secrets.TECHDOCS_S3_ENDPOINT }}
+        run: wayfinder techdocs publish --catalog-info systems.yaml --bucket techdocs

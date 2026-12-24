@@ -1,0 +1,17 @@
+# In-cluster settings for the Kind deployment. Secrets come from env vars set
+# by the Helm chart from Kubernetes Secrets created by `make up`.
+app:
+  baseUrl: http://localhost:7007
+
+backend:
+  baseUrl: http://localhost:7007
+  listen: ':7007'
+  cors:
+    origin: http://localhost:7007
+  database:
+    client: pg
+    connection:
+      host: ${POSTGRES_HOST}
+      port: ${POSTGRES_PORT}
+      user: ${POSTGRES_USER}
+      password: ${POSTGRES_PASSWORD}

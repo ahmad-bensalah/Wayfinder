@@ -1,0 +1,57 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata: { name: wayfinder-exporter }
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata: { name: wayfinder-exporter }
+rules:
+  - apiGroups: [apps]
+    resources: [deployments]
+    verbs: [get, list]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata: { name: wayfinder-exporter }
+roleRef: { apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: wayfinder-exporter }
+subjects: [{ kind: ServiceAccount, name: wayfinder-exporter, namespace: {{ .Release.Namespace }} }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: wayfinder-exporter
+  labels: { app.kubernetes.io/name: wayfinder-exporter, backstage.io/kubernetes-id: wayfinder-portal }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app.kubernetes.io/name: wayfinder-exporter } }
+  template:
+    metadata:
+      labels: { app.kubernetes.io/name: wayfinder-exporter, backstage.io/kubernetes-id: wayfinder-portal }
+    spec:
+      serviceAccountName: wayfinder-exporter
+      containers:
+        - name: exporter
+          image: {{ .Values.exporter.image }}
+          imagePullPolicy: IfNotPresent
+          args: [exporter, --port, "9102"]
+          env:
+            - { name: BACKSTAGE_URL, value: {{ .Values.exporter.backstageUrl | quote }} }
+            - { name: GITEA_URL, value: {{ .Values.exporter.giteaUrl | quote }} }
+            - { name: WAYFINDER_COVERAGE_GROUPS, value: {{ .Values.exporter.coverageGroups | quote }} }
+            - name: GITEA_USERNAME
+              valueFrom: { secretKeyRef: { name: {{ .Values.exporter.existingSecret }}, key: GITEA_USERNAME } }
+            - name: GITEA_TOKEN
+              valueFrom: { secretKeyRef: { name: {{ .Values.exporter.existingSecret }}, key: GITEA_TOKEN } }
+            - name: WAYFINDER_METRICS_TOKEN
+              valueFrom: { secretKeyRef: { name: {{ .Values.exporter.existingSecret }}, key: WAYFINDER_METRICS_TOKEN } }
+          ports: [{ name: metrics, containerPort: 9102 }]
+          resources:
+            requests: { cpu: 20m, memory: 48Mi }
+            limits: { memory: 128Mi }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: wayfinder-exporter }
+spec:
+  selector: { app.kubernetes.io/name: wayfinder-exporter }
+  ports: [{ name: metrics, port: 9102, targetPort: metrics }]

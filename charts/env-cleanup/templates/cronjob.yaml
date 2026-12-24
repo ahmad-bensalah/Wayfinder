@@ -1,0 +1,49 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata: { name: env-cleanup }
+---
+# Delete namespaces: limited in practice to env-* by the code, which only acts
+# on namespaces labelled wayfinder.io/environment=true.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata: { name: wayfinder-env-cleanup }
+rules:
+  - apiGroups: [""]
+    resources: [namespaces]
+    verbs: [get, list, delete]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata: { name: wayfinder-env-cleanup }
+roleRef: { apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: wayfinder-env-cleanup }
+subjects: [{ kind: ServiceAccount, name: env-cleanup, namespace: {{ .Release.Namespace }} }]
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata: { name: env-cleanup }
+spec:
+  schedule: {{ .Values.schedule | quote }}
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      template:
+        spec:
+          serviceAccountName: env-cleanup
+          restartPolicy: Never
+          containers:
+            - name: cleanup
+              image: {{ .Values.image }}
+              imagePullPolicy: IfNotPresent
+              args: [cleanup]
+              env:
+                - { name: GITEA_URL, value: {{ .Values.giteaUrl | quote }} }
+                - name: GITEA_USERNAME
+                  valueFrom: { secretKeyRef: { name: {{ .Values.existingSecret }}, key: GITEA_USERNAME } }
+                - name: GITEA_TOKEN
+                  valueFrom: { secretKeyRef: { name: {{ .Values.existingSecret }}, key: GITEA_TOKEN } }
+              resources:
+                requests: { cpu: 10m, memory: 32Mi }
+                limits: { memory: 96Mi }

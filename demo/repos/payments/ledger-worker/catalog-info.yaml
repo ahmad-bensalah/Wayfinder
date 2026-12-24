@@ -1,0 +1,22 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: ledger-worker
+  description: Writes every settled payment to the double-entry ledger.
+  annotations:
+    backstage.io/kubernetes-id: ledger-worker
+    backstage.io/techdocs-ref: dir:.
+  links:
+    - url: http://gitea.127.0.0.1.nip.io:3001/payments/ledger-worker
+      title: Repository
+      icon: github
+    - url: http://gitea.127.0.0.1.nip.io:3001/payments/ledger-worker/actions
+      title: CI pipelines
+      icon: dashboard
+spec:
+  type: service
+  lifecycle: production
+  owner: group:default/payments-team
+  system: checkout
+  consumesApis:
+    - payments-api

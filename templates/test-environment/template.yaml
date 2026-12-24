@@ -1,0 +1,80 @@
+apiVersion: scaffolder.backstage.io/v1beta3
+kind: Template
+metadata:
+  name: test-environment
+  title: Request a test environment
+  description: >-
+    Opens a merge request on platform/gitops for a namespace with a quota and a TTL.
+    Once the platform team merges it, Argo CD creates the namespace; the cleanup job
+    deletes it when the TTL has passed.
+  tags: [kubernetes, environment, gitops]
+spec:
+  owner: group:default/platform-team
+  type: environment
+  parameters:
+    - title: The environment
+      required: [name, team, size, ttlMinutes, reason]
+      properties:
+        name:
+          title: Name
+          type: string
+          description: The namespace will be env-<name>.
+          pattern: '^[a-z][a-z0-9-]{2,20}[a-z0-9]$'
+          ui:autofocus: true
+        team:
+          title: Team
+          type: string
+          enum: [payments, discovery]
+          enumNames: [Payments team, Discovery team]
+        size:
+          title: Size
+          type: string
+          enum: [small, medium]
+          enumNames: ['Small: 1 CPU, 1 GiB, 10 pods', 'Medium: 2 CPU, 2 GiB, 20 pods']
+          default: small
+        ttlMinutes:
+          title: Lifetime
+          type: integer
+          enum: [5, 60, 240, 1440, 4320]
+          enumNames: [5 minutes (demo), 1 hour, 4 hours, 1 day, 3 days]
+          default: 240
+        reason:
+          title: Why do you need it?
+          type: string
+          maxLength: 120
+  steps:
+    - id: render
+      name: Write the environment file
+      action: fetch:template
+      input:
+        url: ./skeleton
+        targetPath: ./environment
+        values:
+          name: ${{ parameters.name }}
+          team: ${{ parameters.team }}
+          owner: group:default/${{ parameters.team }}-team
+          size: ${{ parameters.size }}
+          ttlMinutes: ${{ parameters.ttlMinutes }}
+          reason: ${{ parameters.reason }}
+    - id: merge-request
+      name: Open a merge request on platform/gitops
+      action: wayfinder:gitea:merge-request
+      input:
+        repoUrl: gitea.127.0.0.1.nip.io:3001?owner=platform&repo=gitops
+        branchName: env/${{ parameters.name }}
+        title: 'env: add test environment ${{ parameters.name }} for ${{ parameters.team }}'
+        description: |
+          Requested from Wayfinder.
+
+          - namespace: `env-${{ parameters.name }}`
+          - size: ${{ parameters.size }}
+          - lifetime: ${{ parameters.ttlMinutes }} minutes after creation
+          - reason: ${{ parameters.reason }}
+        sourcePath: ./environment
+        targetPath: environments
+  output:
+    links:
+      - title: Merge request
+        url: ${{ steps['merge-request'].output.pullRequestUrl }}
+      - title: Argo CD
+        url: http://localhost:8080/applications/argocd/env-${{ parameters.name }}

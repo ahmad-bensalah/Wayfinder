@@ -1,0 +1,62 @@
+apiVersion: scaffolder.backstage.io/v1beta3
+kind: Template
+metadata:
+  name: python-service
+  title: Create a new Python service
+  description: >-
+    A new Gitea repo with a Python HTTP service, Dockerfile, CI pipeline (lint, test,
+    build, push, deploy to dev, promote to staging), Helm chart, catalog-info.yaml and
+    TechDocs. It runs in <team>-dev a few minutes later.
+  tags: [python, service, recommended]
+spec:
+  owner: group:default/platform-team
+  type: service
+  parameters:
+    - title: About the service
+      required: [name, team, description]
+      properties:
+        name:
+          title: Name
+          type: string
+          description: Lower case, digits and dashes. Used for the repo, the image and the Kubernetes objects.
+          pattern: '^[a-z][a-z0-9-]{2,30}[a-z0-9]$'
+          ui:autofocus: true
+        description:
+          title: What does it do?
+          type: string
+          maxLength: 120
+        team:
+          title: Owning team
+          type: string
+          enum: [payments, discovery]
+          enumNames: [Payments team, Discovery team]
+  steps:
+    - id: fetch
+      name: Render the skeleton
+      action: fetch:template
+      input:
+        url: ./skeleton
+        copyWithoutTemplating: ['.gitea/workflows/*']
+        values:
+          name: ${{ parameters.name }}
+          description: ${{ parameters.description }}
+          team: ${{ parameters.team }}
+          owner: group:default/${{ parameters.team }}-team
+          giteaUrl: http://gitea.127.0.0.1.nip.io:3001
+    - id: publish
+      name: Create the Gitea repo
+      action: publish:gitea
+      input:
+        repoUrl: gitea.127.0.0.1.nip.io:3001?owner=${{ parameters.team }}&repo=${{ parameters.name }}
+        description: ${{ parameters.description }}
+        defaultBranch: main
+        repoVisibility: public
+        gitCommitMessage: 'feat: create ${{ parameters.name }} from the Python service template'
+  output:
+    links:
+      - title: Repository
+        url: ${{ steps.publish.output.remoteUrl }}
+      - title: CI pipelines
+        url: http://gitea.127.0.0.1.nip.io:3001/${{ parameters.team }}/${{ parameters.name }}/actions
+      - title: Open in the catalogue (about 30 s after creation)
+        url: /catalog/default/component/${{ parameters.name }}

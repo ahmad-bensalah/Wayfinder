@@ -1,0 +1,7 @@
+# Test environment requested from Wayfinder. Merged -> Argo CD creates env-${{ values.name }}.
+name: ${{ values.name }}
+team: ${{ values.team }}
+owner: ${{ values.owner }}
+size: ${{ values.size }}
+ttlMinutes: ${{ values.ttlMinutes }}
+reason: "${{ values.reason }}"

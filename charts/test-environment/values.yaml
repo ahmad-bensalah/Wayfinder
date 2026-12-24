@@ -1,0 +1,9 @@
+name: example          # environment name; the namespace is env-<name>
+team: payments
+owner: group:default/payments-team
+ttlMinutes: 240        # the cleanup job deletes the namespace this long after creation
+size: small            # small | medium
+reason: ""
+sizes:
+  small:  { cpu: "1", memory: 1Gi, pods: "10" }
+  medium: { cpu: "2", memory: 2Gi, pods: "20" }

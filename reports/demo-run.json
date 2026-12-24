@@ -1,0 +1,21 @@
+{
+  "started_at": "2026-12-24T17:09:26+00:00",
+  "python_service": {
+    "service": "payments/pricing-api",
+    "task_id": "0f820694-3e00-40c0-be47-397ff8cacaa9",
+    "seconds_to_repo": 4.1,
+    "seconds_to_ci_green": 24.2,
+    "seconds_to_running_in_dev": 44.5,
+    "seconds_promote_to_staging": 40.6
+  },
+  "test_environment": {
+    "environment": "env-demo-171051",
+    "task_id": "15370c37-e926-4c4f-ab1a-37c4ca09d52a",
+    "merge_request": 1,
+    "seconds_to_merge_request": 2.0,
+    "seconds_to_namespace": 38.0,
+    "ttl_minutes": 5,
+    "task_output": null,
+    "deleted_by_cleanup_after_seconds": 362.6
+  }
+}
